@@ -1,0 +1,50 @@
+name: daily dbt run
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 01:00 UTC, 9am Manila
+  workflow_dispatch:       # allows a manual run
+
+permissions:
+  contents: read
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/../profiles
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install "dbt-core==1.12.7" "dbt-bigquery==1.12.4"
+
+      - name: Write key and profile (outside the repo)
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          mkdir -p "$DBT_PROFILES_DIR"
+          printf '%s' "$GCP_SA_KEY" > "$DBT_PROFILES_DIR/key.json"
+          cat > "$DBT_PROFILES_DIR/profiles.yml" <<EOF
+          uniswap_v3_dbt:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: service-account
+                keyfile: $DBT_PROFILES_DIR/key.json
+                project: uniswap-dbt
+                dataset: dbt_jake
+                location: US
+                threads: 4
+                maximum_bytes_billed: 50000000000
+          EOF
+
+      - name: Check the source is fresh
+        run: dbt source freshness
+
+      - name: Build and test
+        run: dbt build
