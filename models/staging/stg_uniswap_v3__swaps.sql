@@ -6,6 +6,8 @@ select
   address as pool_address,
   concat('0x', substr(topics[safe_offset(1)], 27)) as sender,
   concat('0x', substr(topics[safe_offset(2)], 27)) as recipient,
+  {{ hex_to_signed('data', 3) }} as amount0_raw,
+  {{ hex_to_signed('data', 67) }} as amount1_raw,
   data as raw_data
 from {{ source('ethereum', 'logs') }}
 where block_timestamp >= timestamp(current_date() - 3)
