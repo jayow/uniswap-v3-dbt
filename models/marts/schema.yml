@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_swaps
+    description: One row per swap.
+    columns:
+      - name: transaction_hash
+        data_tests:
+          - not_null
+      - name: log_index
+        data_tests:
+          - not_null
+      - name: pool_address
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_pools')
+                field: pool_address
+      - name: token1_side
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['buy', 'sell']
+
+  - name: agg_daily_pool
+    description: One row per pool per day (UTC).
+    columns:
+      - name: swap_date
+        data_tests:
+          - not_null
+          # unique only holds while there is a single pool
+          - unique
+
+seeds:
+  - name: dim_pools
+    description: One row per pool, typed by hand.
+    columns:
+      - name: pool_address
+        data_tests:
+          - not_null
+          - unique
