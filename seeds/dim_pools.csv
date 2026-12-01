@@ -1,0 +1,2 @@
+pool_address,token0_symbol,token0_decimals,token1_symbol,token1_decimals,fee_rate
+0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640,USDC,6,WETH,18,0.0005

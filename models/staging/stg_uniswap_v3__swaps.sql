@@ -1,3 +1,6 @@
+-- table, not view: a merge reading the public logs through a view scans terabytes
+{{ config(materialized='table') }}
+
 select
   block_timestamp,
   block_number,
