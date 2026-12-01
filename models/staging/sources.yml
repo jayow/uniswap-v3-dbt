@@ -6,3 +6,10 @@ sources:
     schema: crypto_ethereum
     tables:
       - name: logs
+        config:
+          loaded_at_field: block_timestamp
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
+            # only read recent days, otherwise the check scans all history
+            filter: "block_timestamp >= timestamp(current_date() - 3)"
